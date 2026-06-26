@@ -1,5 +1,7 @@
-from experta import Rule, MATCH
+from experta import MATCH, Rule
+
 from core.facts import CodeFact, RuleViolation
+
 
 class MissingTypeHintsRule:
     """
@@ -7,14 +9,18 @@ class MissingTypeHintsRule:
     المرجع: PEP 484 & Clean Code in Python.
     Type Annotations تجعل الكود أوضح وأكثر قابلية للفحص الاستاتيكي.
     """
+
     @Rule(CodeFact(node_id=MATCH.id, func_name=MATCH.name, missing_type_hints=True))
-    def rule_missing_type_hints(self, id, name):
+    def rule_missing_type_hints(self, id: int, name: str) -> None:
+        """تطبيق القاعدة عند غياب التلميحات النوعية عن المعاملات."""
         self.declare(RuleViolation(penalty=5))
-        self.decisions.append({
-            "node_id": id,
-            "func_name": name,
-            "level": "Medium",
-            "violation": "Missing Type Hints",
-            "action": "NONE",
-            "strategy": "يُنصح بإضافة Type Hints للمعاملات والمخرجات لجعل الكود Type-Safe.",
-        })
+        self.decisions.append(
+            {
+                "node_id": id,
+                "func_name": name,
+                "level": "Medium",
+                "violation": "Missing Type Hints",
+                "action": "NONE",
+                "strategy": "يُنصح بإضافة Type Hints للمعاملات والمخرجات لجعل الكود Type-Safe.",
+            }
+        )

@@ -1,4 +1,5 @@
 import ast
+from typing import Any, Dict, List, Set
 
 
 class ASTFactExtractor(ast.NodeVisitor):
@@ -7,12 +8,19 @@ class ASTFactExtractor(ast.NodeVisitor):
     بدون إجراء أي تعديل على الكود.
     """
 
-    def __init__(self):
-        self.facts_list = []
-        self.registry = {}  # قاموس للربط بين معرف العقدة (node_id) والكائن الأصلي
+    def __init__(self) -> None:
+        """تهيئة مستخرج الحقائق."""
+        self.facts_list: List[Dict[str, Any]] = []
+        self.registry: Dict[int, ast.AST] = {}  # قاموس للربط بين معرف العقدة والكائن الأصلي
 
-    def _get_nesting_depth(self, node, current_depth=0):
-        """دالة مساعدة لحساب أقصى عمق تداخل للشروط والحلقات"""
+    def _get_nesting_depth(self, node: ast.AST, current_depth: int = 0) -> int:
+        """
+        دالة مساعدة لحساب أقصى عمق تداخل للشروط والحلقات.
+
+        :param node: عقدة شجرة الكود (AST)
+        :param current_depth: العمق الحالي
+        :return: أقصى عمق تداخل
+        """
         max_depth = current_depth
         for child in ast.iter_child_nodes(node):
             if isinstance(child, (ast.If, ast.For, ast.While, ast.Try, ast.With)):
@@ -24,7 +32,12 @@ class ASTFactExtractor(ast.NodeVisitor):
                 )
         return max_depth
 
-    def visit_FunctionDef(self, node):
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        """
+        زيارة عقدة تعريف الدالة لاستخراج الحقائق منها.
+
+        :param node: عقدة الدالة
+        """
         n_id = id(node)
         self.registry[n_id] = node
 
@@ -36,17 +49,10 @@ class ASTFactExtractor(ast.NodeVisitor):
         # 2. استخراج عدد استدعاءات الدوال والمسؤوليات المتعددة
         calls = [n for n in ast.walk(node) if isinstance(n, ast.Call)]
         concern_keywords = [
-            "validate",
-            "save",
-            "send",
-            "email",
-            "update",
-            "archive",
-            "notify",
-            "create",
-            "process",
+            "validate", "save", "send", "email", "update",
+            "archive", "notify", "create", "process",
         ]
-        concerns = set()
+        concerns: Set[str] = set()
         for call in calls:
             if isinstance(call.func, ast.Name):
                 for kw in concern_keywords:
@@ -95,25 +101,3 @@ class ASTFactExtractor(ast.NodeVisitor):
         )
 
         self.generic_visit(node)
-
-    # def visit_For(self, node):
-    #     # المنطق: هل الحلقة تقوم بإنشاء قائمة (list) عبر append؟
-    #     is_simple_loop = False
-    #     if len(node.body) == 1 and isinstance(node.body[0], ast.Expr):
-    #         expr = node.body[0].value
-    #         # فحص إذا كان الكود هو: list.append(...)
-    #         # if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute):
-    #         #     if expr.func.attr == "append":
-    #         #         is_simple_loop = True
-
-    #     # يمكنك إضافة هذه المعلومة إلى قائمة الحقائق أو سجل العقد
-    #     # ملاحظة: بما أنك تزور الدوال (FunctionDef)، يفضل تخزين هذه المعلومة
-    #     # في سجل العقد المرتبط بالدالة الحالية
-    #     if is_simple_loop:
-    #         # يمكنك إضافتها لـ self.facts_list إذا كانت الحلقة داخل دالة
-    #         # أو تمييزها برمجياً ليتم معالجتها لاحقاً
-    #         print(
-    #             f"Found a simple loop that can be a list comprehension at line {node.lineno}"
-    #         )
-
-    #     self.generic_visit(node)

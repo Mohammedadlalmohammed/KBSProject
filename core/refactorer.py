@@ -1,17 +1,21 @@
 import ast
+from typing import Any, Dict, List, Optional, Set
+
 
 class ArgReplacer(ast.NodeTransformer):
     """مستبدل يقوم بتحويل المتغيرات المحددة إلى سمات (Attributes) لـ dto_request"""
-    def __init__(self, arg_names):
+
+    def __init__(self, arg_names: Set[str]) -> None:
         self.arg_names = arg_names
 
-    def visit_Name(self, node):
+    def visit_Name(self, node: ast.Name) -> ast.AST:
+        """زيارة عقدة الاسم واستبدالها إذا كانت ضمن المتغيرات المستهدفة."""
         # نستهدف فقط حالات القراءة (Load) للمتغيرات التي كانت وسائط للدالة
         if isinstance(node.ctx, ast.Load) and node.id in self.arg_names:
             return ast.Attribute(
                 value=ast.Name(id="dto_request", ctx=ast.Load()),
                 attr=node.id,
-                ctx=ast.Load()
+                ctx=ast.Load(),
             )
         return node
 
@@ -21,14 +25,15 @@ class ASTCodeRefactorer(ast.NodeTransformer):
     ويطبق التعديلات المناسبة على الـ AST.
     """
 
-    def __init__(self, node_registry, decisions):
+    def __init__(self, node_registry: Dict[int, ast.AST], decisions: List[Dict[str, Any]]) -> None:
+        """تهيئة المصلح (Refactorer)."""
         self.registry = node_registry
-        self.actions_map = {}
+        self.actions_map: Dict[int, List[str]] = {}
         for d in decisions:
             if "action" in d and d["action"] != "NONE":
                 self.actions_map.setdefault(d["node_id"], []).append(d["action"])
 
-    def _flatten_nested_ifs(self, statements):
+    def _flatten_nested_ifs(self, statements: List[ast.stmt]) -> List[ast.stmt]:
         """دالة مساعدة لتحويل الشروط المتداخلة إلى Guard Clauses"""
         guard_clauses = []
         inner_body = statements
@@ -47,7 +52,8 @@ class ASTCodeRefactorer(ast.NodeTransformer):
 
         return guard_clauses + inner_body
 
-    def visit_FunctionDef(self, node):
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> Optional[ast.FunctionDef]:
+        """تطبيق التعديلات على الدالة بناءً على القرارات."""
         # 1. استخراج القرارات الخاصة بهذه الدالة
         nid = id(node)
         actions = self.actions_map.get(nid, [])
@@ -87,7 +93,8 @@ class ASTCodeRefactorer(ast.NodeTransformer):
 
         return node
 
-    def visit_ExceptHandler(self, node):
+    def visit_ExceptHandler(self, node: ast.ExceptHandler) -> ast.ExceptHandler:
+        """تحويل الـ Bare Except إلى معالجة استثناء محددة."""
         self.generic_visit(node)
         if node.type is None:
             node.type = ast.Name(id="Exception", ctx=ast.Load())
