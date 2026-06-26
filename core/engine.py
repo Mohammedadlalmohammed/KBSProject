@@ -1,20 +1,34 @@
 from typing import Any, Dict, List
 
-from experta import MATCH, KnowledgeEngine, Rule
+import collections
+if not hasattr(collections, "Mapping"):
+    import collections.abc
+
+    collections.Mapping = collections.abc.Mapping
+from experta import MATCH, NOT, Fact, KnowledgeEngine, Rule, AS, OR, DefFacts, TEST
+
 
 from rules import (
     BareExceptRule,
+    ClassDesignRules,
+    ControlFlowRules,
     DeadCodeRule,
     DeepNestingRule,
+    ExceptionHandlingRules,
+    FunctionDesignRules,
     MagicNumbersRule,
     MissingDocstringRule,
     MissingTypeHintsRule,
     MultipleResponsibilitiesRule,
     MutableDefaultsRule,
+    NamingConventionsRules,
+    PythonicIdiomsRules,
+    SecurityAndSmellsRules,
+    TooManyArgumentsRule,
 )
-from rules.too_many_arguments import TooManyArgumentsRule
 
 from .facts import RuleViolation
+
 
 class CleanCodeExpertEngine(
     KnowledgeEngine,
@@ -26,13 +40,18 @@ class CleanCodeExpertEngine(
     MutableDefaultsRule,
     BareExceptRule,
     MissingDocstringRule,
-    MissingTypeHintsRule
+    MissingTypeHintsRule,
+    NamingConventionsRules,
+    FunctionDesignRules,
+    ClassDesignRules,
+    ControlFlowRules,
+    ExceptionHandlingRules,
+    PythonicIdiomsRules,
+    SecurityAndSmellsRules,
 ):
     """
     محرك النظام الخبير (Expert System Engine).
-    يقوم بالوراثة المتعددة (Mixins) من جميع قواعد الـ Clean Code المنفصلة.
-    يستقبل الحقائق من الـ Extractor، يقوم بتشغيل القواعد المتطابقة، 
-    ثم يحتفظ بالقرارات وقيمة التقييم النهائي.
+    يقوم بالوراثة المتعددة (Mixins) من جميع قواعد الـ Clean Code القديمة والجديدة.
     """
     def __init__(self) -> None:
         """تهيئة محرك النظام الخبير والقيم الافتراضية."""
