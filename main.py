@@ -88,15 +88,27 @@ def clean_code_advisor(source_code: str) -> str:
 
 def main() -> None:
     """نقطة الدخول الرئيسية للاختبار والتشغيل."""
-    dirty_code = """
-numbers = [1, 2, 3, 4, 5]
-squared_numbers = []
+    dirty_code = '''
+from typing import List
 
-for n in numbers:
-    squared_numbers.append(n * n)
+def calculate_average(numbers: List[float]) -> float:
+    """حساب المتوسط الحسابي."""
+    if not numbers:
+        return 0.0
+    return sum(numbers) / len(numbers)
 
-print(squared_numbers) # النتيجة: [1, 4, 9, 16, 25]
-"""
+def format_report(average: float) -> str:
+    """تنسيق النتيجة للعرض."""
+    return f"النتيجة النهائية هي: {average:.2f}"
+
+def process_scores(scores: List[float]) -> str:
+    """
+    المنسق الرئيسي (Orchestrator). 
+    يقوم باستدعاء الدوال الفرعية لترتيب المهام.
+    """
+    avg = calculate_average(scores)
+    return format_report(avg)
+'''
 
     print("=== Source Code (Input) ===")
     print(dirty_code.strip())

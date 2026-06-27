@@ -19,19 +19,23 @@ class ArgReplacer(ast.NodeTransformer):
             )
         return node
 
+
 class ASTCodeRefactorer(ast.NodeTransformer):
     """
     يستقبل قائمة القرارات من المحرك (Engine)
     ويطبق التعديلات المناسبة على الـ AST.
     """
 
-    def __init__(self, node_registry: Dict[int, ast.AST], decisions: List[Dict[str, Any]]) -> None:
+    def __init__(
+        self, node_registry: Dict[int, ast.AST], decisions: List[Dict[str, Any]]
+    ) -> None:
         """تهيئة المصلح (Refactorer)."""
         self.registry = node_registry
         self.actions_map: Dict[int, List[str]] = {}
         for d in decisions:
             if "action" in d and d["action"] != "NONE":
-                self.actions_map.setdefault(d["node_id"], []).append(d["action"])
+                if "node_id" in d.keys():
+                    self.actions_map.setdefault(d["node_id"], []).append(d["action"])
 
     def _flatten_nested_ifs(self, statements: List[ast.stmt]) -> List[ast.stmt]:
         """دالة مساعدة لتحويل الشروط المتداخلة إلى Guard Clauses"""
@@ -74,11 +78,11 @@ class ASTCodeRefactorer(ast.NodeTransformer):
         if "COMPRESS_ARGS" in actions:
             # أ- حفظ أسماء المتغيرات القديمة
             old_arg_names = {a.arg for a in node.args.args}
-            
+
             # ب- تحديث جسم الدالة لاستخدام dto_request بدلاً من الأسماء القديمة
             replacer = ArgReplacer(old_arg_names)
             node.body = [replacer.visit(stmt) for stmt in node.body]
-            
+
             # ج- تغيير توقيع الدالة ليصبح argument واحداً فقط
             node.args = ast.arguments(
                 posonlyargs=[],
