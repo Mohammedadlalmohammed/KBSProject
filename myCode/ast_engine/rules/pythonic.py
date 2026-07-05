@@ -1,7 +1,13 @@
 from experta import MATCH, Fact, Rule, NOT, TEST, OR
 
+CONCERN_KEYWORDS = (
+    "validate", "save", "send", "email", "update", "archive",
+    "notify", "create", "process", "delete", "log", "cache",
+    "parse", "render", "fetch",
+)
+
 class PythonicRules:
-    # R70: Print in Production
+    # ─── R70: Print in Production ─────────────────────────────
     @Rule(
         Fact(node_type="Call", lineno=MATCH.lineno),
         Fact(node_type="Name", parent=MATCH.lineno, id="print"),
@@ -9,21 +15,21 @@ class PythonicRules:
     def detectPrint(self, lineno):
         self.declare(Fact(action="printInProduction", lineno=lineno))
 
-    # R71: Assert in Production
+    # ─── R71: Assert in Production ────────────────────────────
     @Rule(
         Fact(node_type="Assert", lineno=MATCH.lineno),
     )
     def detectAssert(self, lineno):
         self.declare(Fact(action="assertInProduction", lineno=lineno))
 
-    # R65: Global Statement
+    # ─── R65: Global Statement ────────────────────────────────
     @Rule(
         Fact(node_type="Global", lineno=MATCH.lineno),
     )
     def detectGlobal(self, lineno):
         self.declare(Fact(action="globalStatement", lineno=lineno))
 
-    # R57: Type Comparison
+    # ─── R57: Type Comparison ─────────────────────────────────
     @Rule(
         Fact(node_type="Compare", lineno=MATCH.lineno),
         Fact(node_type="Call", parent=MATCH.lineno, lineno=MATCH.callLine),
@@ -32,7 +38,7 @@ class PythonicRules:
     def detectTypeComparison(self, lineno):
         self.declare(Fact(action="typeComparison", lineno=lineno))
 
-    # R60: Unnecessary Pass
+    # ─── R60: Unnecessary Pass ────────────────────────────────
     @Rule(
         Fact(node_type=MATCH.node_type, lineno=MATCH.lineno, BodyCount=MATCH.bodyCount),
         TEST(lambda bodyCount: bodyCount > 1),
@@ -41,7 +47,7 @@ class PythonicRules:
     def detectUnnecessaryPass(self, passLine):
         self.declare(Fact(action="unnecessaryPass", lineno=passLine))
 
-    # R51: Range-Len Antipattern
+    # ─── R51: Range-Len Antipattern ───────────────────────────
     @Rule(
         Fact(node_type="Call", lineno=MATCH.lineno),
         Fact(node_type="Name", parent=MATCH.lineno, id="range"),
@@ -51,25 +57,16 @@ class PythonicRules:
     def detectRangeLen(self, lineno):
         self.declare(Fact(action="rangeLenAntipattern", lineno=lineno))
 
-    # R55: String Concatenation In Loop
+    # ─── R55: String Concatenation In Loop ────────────────────
     @Rule(
         OR(Fact(node_type="For", lineno=MATCH.loopLine), Fact(node_type="While", lineno=MATCH.loopLine)),
         Fact(node_type="AugAssign", parent=MATCH.loopLine, lineno=MATCH.assignLine),
         Fact(node_type="Add", parent=MATCH.assignLine),
-        # A bit loose: assumes any Add AugAssign in loop is a smell, since string concat is the main issue.
     )
     def detectStringConcatInLoop(self, assignLine):
         self.declare(Fact(action="stringConcatInLoop", lineno=assignLine))
 
-    # R56: Old String Formatting (% or .format())
-    @Rule(
-        OR(
-            # % formatting
-            Fact(node_type="BinOp", lineno=MATCH.lineno, op="Mod", parent=MATCH.parentLine), # Wait, BinOp ops don't show up easily as separate nodes, let's use the parent relationship correctly.
-        )
-    )
-    def placeholder(self): pass
-
+    # ─── R56: Old String Formatting (% formatting) ───────────
     @Rule(
         Fact(node_type="BinOp", lineno=MATCH.lineno),
         Fact(node_type="Mod", parent=MATCH.lineno),
@@ -78,6 +75,7 @@ class PythonicRules:
     def detectOldFormattingMod(self, lineno):
         self.declare(Fact(action="oldStringFormatting", lineno=lineno))
 
+    # ─── R56: Old String Formatting (.format()) ──────────────
     @Rule(
         Fact(node_type="Call", lineno=MATCH.lineno),
         Fact(node_type="Attribute", parent=MATCH.lineno, attr="format", lineno=MATCH.attrLine),
@@ -86,7 +84,7 @@ class PythonicRules:
     def detectOldFormattingFormat(self, lineno):
         self.declare(Fact(action="oldStringFormatting", lineno=lineno))
 
-    # R58: Assigned Lambda
+    # ─── R58: Assigned Lambda ─────────────────────────────────
     @Rule(
         Fact(node_type="Assign", lineno=MATCH.lineno),
         Fact(node_type="Lambda", parent=MATCH.lineno)
@@ -94,7 +92,7 @@ class PythonicRules:
     def detectAssignedLambda(self, lineno):
         self.declare(Fact(action="assignedLambda", lineno=lineno))
 
-    # R54: Dict Keys Antipattern (for k in d.keys():)
+    # ─── R54: Dict Keys Antipattern ───────────────────────────
     @Rule(
         Fact(node_type="For", lineno=MATCH.lineno),
         Fact(node_type="Call", parent=MATCH.lineno, lineno=MATCH.callLine),
@@ -103,7 +101,7 @@ class PythonicRules:
     def detectDictKeysAntipattern(self, lineno):
         self.declare(Fact(action="dictKeysAntipattern", lineno=lineno))
 
-    # R68: Eval/Exec Usage
+    # ─── R68: Eval/Exec Usage ─────────────────────────────────
     @Rule(
         Fact(node_type="Call", lineno=MATCH.lineno),
         Fact(node_type="Name", parent=MATCH.lineno, id=MATCH.name),
@@ -112,7 +110,7 @@ class PythonicRules:
     def detectEvalExec(self, lineno):
         self.declare(Fact(action="evalExecUsage", lineno=lineno))
 
-    # R64: sys.exit deep
+    # ─── R64: sys.exit deep ──────────────────────────────────
     @Rule(
         Fact(node_type="Call", lineno=MATCH.lineno),
         Fact(node_type="Attribute", parent=MATCH.lineno, attr="exit", lineno=MATCH.attrLine),
@@ -121,12 +119,7 @@ class PythonicRules:
     def detectSysExit(self, lineno):
         self.declare(Fact(action="sysExitDeep", lineno=lineno))
 
-    # R69: Dead Code
-    # In pure AST, statements after return are siblings under the same block (body). 
-    # This requires checking the block. We use an approximation: if a Return is followed by anything in a Body, but we don't have block indexes.
-    # For now, we omit R69 or implement it heuristically if needed (complex with pure Experta facts without positional index).
-    
-    # R79: Float Exact Comparison
+    # ─── R79: Float Exact Comparison ──────────────────────────
     @Rule(
         Fact(node_type="Compare", lineno=MATCH.lineno),
         OR(Fact(node_type="Eq", parent=MATCH.lineno), Fact(node_type="NotEq", parent=MATCH.lineno)),
@@ -134,3 +127,33 @@ class PythonicRules:
     )
     def detectFloatComparison(self, lineno):
         self.declare(Fact(action="floatExactComparison", lineno=lineno))
+
+    # ─── R75: Open Without With ───────────────────────────────
+    @Rule(
+        Fact(node_type="Call", lineno=MATCH.lineno),
+        Fact(node_type="Name", parent=MATCH.lineno, id="open"),
+        Fact(node_type="Assign", lineno=MATCH.assignLine),
+        Fact(node_type="Call", parent=MATCH.assignLine, lineno=MATCH.lineno),
+    )
+    def detectOpenWithoutWith(self, assignLine):
+        self.declare(Fact(action="openWithoutWith", lineno=assignLine))
+
+    # ─── R59: Duplicate Dict Keys ─────────────────────────────
+    # Detection: Two Constant keys with same value in the same Dict
+    @Rule(
+        Fact(node_type="Dict", lineno=MATCH.lineno),
+        Fact(node_type="Constant", parent=MATCH.lineno, value=MATCH.val, lineno=MATCH.line1),
+        Fact(node_type="Constant", parent=MATCH.lineno, value=MATCH.val, lineno=MATCH.line2),
+        TEST(lambda line1, line2: line1 != line2)
+    )
+    def detectDuplicateDictKeys(self, lineno):
+        self.declare(Fact(action="duplicateDictKeys", lineno=lineno))
+
+    # ─── R80: Mixed Yield and Return ──────────────────────────
+    @Rule(
+        Fact(node_type="FunctionDef", lineno=MATCH.funcLine),
+        Fact(node_type="Yield", parent=MATCH.funcLine),
+        Fact(node_type="Return", parent=MATCH.funcLine),
+    )
+    def detectMixedYieldReturn(self, funcLine):
+        self.declare(Fact(action="mixedYieldReturn", lineno=funcLine))
