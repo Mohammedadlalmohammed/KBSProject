@@ -42,3 +42,19 @@ class ExceptionRules:
     def detectBloatedTry(self, lineno):
         self.declare(Fact(action="bloatedTry", lineno=lineno))
 
+    # R46: Reraise Without From (Raise node with exc but no cause)
+    @Rule(
+        Fact(node_type="Raise", lineno=MATCH.lineno, exc=MATCH.exc, cause=None),
+        TEST(lambda exc: exc is not None)
+    )
+    def detectReraiseWithoutFrom(self, lineno):
+        self.declare(Fact(action="reraiseWithoutFrom", lineno=lineno))
+
+    # R47: Return In Finally
+    @Rule(
+        Fact(node_type="Try", lineno=MATCH.lineno),
+        Fact(node_type="finalbody", parent=MATCH.lineno, lineno=MATCH.finallyLine),
+        Fact(node_type="Return", parent=MATCH.finallyLine)
+    )
+    def detectReturnInFinally(self, lineno):
+        self.declare(Fact(action="returnInFinally", lineno=lineno))

@@ -68,3 +68,22 @@ class FunctionDesignRules:
     def detectMutableDefault(self, functionLine):
         self.declare(Fact(action="mutableDefault", lineno=functionLine))
 
+    # R19/R20: Missing Return Hint
+    @Rule(
+        Fact(node_type="FunctionDef", lineno=MATCH.lineno, returns=None),
+    )
+    def detectMissingReturnHint(self, lineno):
+        self.declare(Fact(action="missingReturnHint", lineno=lineno))
+
+    # R16: Unused Arguments (basic AST match: argument name not found in any Name(ctx=Load) within the function)
+    # Note: To avoid heavy nested NOT matching, we flag any arg that doesn't have a matching Name node.
+    @Rule(
+        Fact(node_type="FunctionDef", lineno=MATCH.functionLine),
+        Fact(node_type="arg", arg=MATCH.arg_name, parent=MATCH.functionLine),
+        TEST(lambda arg_name: arg_name not in ["self", "cls"]),
+        # We assume if the arg name is not loaded anywhere, it is unused.
+        # This is an approximation as it checks the entire AST, but practically works for single functions.
+        NOT(Fact(node_type="Name", id=MATCH.arg_name))
+    )
+    def detectUnusedArgument(self, functionLine, arg_name):
+        self.declare(Fact(action=f"unusedArgument_{arg_name}", lineno=functionLine))

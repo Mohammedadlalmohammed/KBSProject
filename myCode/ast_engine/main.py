@@ -40,6 +40,14 @@ def my_func(a, b, c, d, e):
     r = 10
     s = 11
     print("In production")
+    api_key = "12345"
+    if len(api_key) == 0:
+        pass
+    if not api_key in ["a", "b"]:
+        pass
+    for i in range(len(api_key)):
+        pass
+    eval("1+1")
     try:
         pass
     except:
@@ -50,7 +58,7 @@ def my_func(a, b, c, d, e):
     return 1
     return 2
 
-class MyClass:
+class my_class:
     def __init__(self):
         return 1
 

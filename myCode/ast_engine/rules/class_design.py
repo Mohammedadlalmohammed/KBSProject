@@ -82,9 +82,19 @@ class ClassDesignRules:
     def detectHasMutableAttributes(self, classLine):
         self.declare(Fact(action="hasMutableAttributes", lineno=classLine))
 
+    # God Class (R22)
     @Rule(
         Fact(functionCount=MATCH.functionCount, lineno=MATCH.lineno),
         TEST(lambda functionCount: functionCount > 15),
     )
     def detectTooManyFunctionInClass(self, lineno):
-        self.declare(Fact(action="tooManyFunctionInClass", lineno=lineno))
+        self.declare(Fact(action="godClass", lineno=lineno))
+
+    # Data-Only Class (R23)
+    @Rule(
+        Fact(functionCount=MATCH.functionCount, lineno=MATCH.lineno),
+        TEST(lambda functionCount: functionCount < 2),
+    )
+    def detectDataOnlyClass(self, lineno):
+        self.declare(Fact(action="dataOnlyClass", lineno=lineno))
+

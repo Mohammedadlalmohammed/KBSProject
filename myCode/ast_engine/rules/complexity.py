@@ -36,3 +36,42 @@ class ComplexityRules:
     def detectExplicitComparison(self, lineno):
         self.declare(Fact(action="explicitComparison", lineno=lineno))
 
+    # R34: Unnecessary elif after return
+    @Rule(
+        Fact(node_type="If", lineno=MATCH.lineno),
+        Fact(node_type="Return", parent=MATCH.lineno),
+        Fact(node_type="orelse", parent=MATCH.lineno, lineno=MATCH.orelseLine),
+        Fact(node_type="If", parent=MATCH.orelseLine), # The orelse contains an IF (which is 'elif')
+    )
+    def detectElifAfterReturn(self, lineno):
+        self.declare(Fact(action="elifAfterReturn", lineno=lineno))
+
+    # R36: Length Explicit Comparison
+    @Rule(
+        Fact(node_type="Compare", lineno=MATCH.lineno),
+        Fact(node_type="Call", parent=MATCH.lineno, lineno=MATCH.callLine),
+        Fact(node_type="Name", id="len", parent=MATCH.callLine),
+        Fact(node_type="Constant", value=0, parent=MATCH.lineno)
+    )
+    def detectLengthExplicitComparison(self, lineno):
+        self.declare(Fact(action="lengthExplicitComparison", lineno=lineno))
+
+    # R38: Not In Operator (not x in y)
+    @Rule(
+        Fact(node_type="UnaryOp", lineno=MATCH.lineno),
+        Fact(node_type="Not", parent=MATCH.lineno),
+        Fact(node_type="Compare", parent=MATCH.lineno, lineno=MATCH.compLine),
+        Fact(node_type="In", parent=MATCH.compLine),
+    )
+    def detectNotInOperator(self, lineno):
+        self.declare(Fact(action="notInOperator", lineno=lineno))
+
+    # R37: Complex Boolean Logic (more than 3 bool ops)
+    @Rule(
+        Fact(node_type="BoolOp", lineno=MATCH.lineno),
+        Fact(node_type="values", parent=MATCH.lineno, lineno=MATCH.valuesLine),
+        Fact(BodyCount=MATCH.c, lineno=MATCH.valuesLine),
+        TEST(lambda c: c > 3)
+    )
+    def detectComplexBooleanLogic(self, lineno):
+        self.declare(Fact(action="complexBooleanLogic", lineno=lineno))

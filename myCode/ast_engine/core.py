@@ -35,8 +35,12 @@ class ASTFactExtractor(KnowledgeEngine):
                 if hasattr(attr_value, "id"):
                     fact_data[attr_name] = attr_value.id
                 if attr_name == "value":
-                    fact_data[attr_name] = type(attr_value).__name__
-                fact_data["type"] = type(attr_value).__name__
+                    if isinstance(attr_value, ast.Constant):
+                        fact_data[attr_name] = attr_value.value
+                    else:
+                        fact_data[attr_name] = type(attr_value).__name__
+                # Still recurse on scalar AST nodes so they become their own facts
+                self.addfacts(attr_value, lineno)
             else:
                 fact_data[attr_name] = attr_value
 
@@ -48,12 +52,4 @@ class ASTFactExtractor(KnowledgeEngine):
                 **fact_data,
             )
         )
-        
-        # Traverse children blocks (body, orelse, handlers, finalbody, comparators)
-        for block_name in ["body", "orelse", "handlers", "finalbody", "comparators"]:
-            block = getattr(node, block_name, None)
-            if block and isinstance(block, list):
-                for child in block:
-                    if isinstance(child, ast.AST):
-                        self.addfacts(child, lineno)
 
