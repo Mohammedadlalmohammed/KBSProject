@@ -81,6 +81,8 @@ def BadNameFunction(a, b, c, d, e, f=[]):
                 if d == True:
                     if e == True:
                         print("deep")
+                    else:
+                        print("fdsa")
     
     if len(api_key) == 0:
         pass

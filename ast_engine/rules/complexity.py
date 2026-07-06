@@ -6,7 +6,7 @@ class ComplexityRules:
         TEST(lambda maxDepth: maxDepth > 4),
     )
     def detectNestingDepth(self, lineno):
-        self.declare(Fact(action="nesting_depth", lineno=lineno))
+        self.declare(Fact(action="nesting_depth", lineno=lineno, penalty=15))
 
     # R32: Else After Return
     @Rule(
@@ -15,7 +15,7 @@ class ComplexityRules:
         Fact(node_type="orelse", parent=MATCH.lineno), # Has an orelse block
     )
     def detectElseAfterReturn(self, lineno):
-        self.declare(Fact(action="elseAfterReturn", lineno=lineno))
+        self.declare(Fact(action="elseAfterReturn", lineno=lineno, penalty=15))
 
     # R39: Collapsible Nested Ifs
     @Rule(
@@ -25,7 +25,7 @@ class ComplexityRules:
         Fact(BodyCount=1, lineno=MATCH.lineno, type="If"),
     )
     def detectCollapsibleIfs(self, lineno):
-        self.declare(Fact(action="collapsibleIfs", lineno=lineno))
+        self.declare(Fact(action="collapsibleIfs", lineno=lineno, penalty=5))
 
     # R35 & R40: Boolean and None Explicit Comparisons
     @Rule(
@@ -34,7 +34,7 @@ class ComplexityRules:
         TEST(lambda val: val in [True, False, None, "bool", "NoneType"]),
     )
     def detectExplicitComparison(self, lineno):
-        self.declare(Fact(action="explicitComparison", lineno=lineno))
+        self.declare(Fact(action="explicitComparison", lineno=lineno, penalty=5))
 
     # R34: Unnecessary elif after return
     @Rule(
@@ -44,7 +44,7 @@ class ComplexityRules:
         Fact(node_type="If", parent=MATCH.orelseLine), # The orelse contains an IF (which is 'elif')
     )
     def detectElifAfterReturn(self, lineno):
-        self.declare(Fact(action="elifAfterReturn", lineno=lineno))
+        self.declare(Fact(action="elifAfterReturn", lineno=lineno, penalty=5))
 
     # R36: Length Explicit Comparison
     @Rule(
@@ -54,7 +54,7 @@ class ComplexityRules:
         Fact(node_type="Constant", value=0, parent=MATCH.lineno)
     )
     def detectLengthExplicitComparison(self, lineno):
-        self.declare(Fact(action="lengthExplicitComparison", lineno=lineno))
+        self.declare(Fact(action="lengthExplicitComparison", lineno=lineno, penalty=5))
 
     # R38: Not In Operator (not x in y)
     @Rule(
@@ -64,7 +64,7 @@ class ComplexityRules:
         Fact(node_type="In", parent=MATCH.compLine),
     )
     def detectNotInOperator(self, lineno):
-        self.declare(Fact(action="notInOperator", lineno=lineno))
+        self.declare(Fact(action="notInOperator", lineno=lineno, penalty=5))
 
     # R37: Complex Boolean Logic (more than 3 bool ops)
     @Rule(
@@ -74,4 +74,4 @@ class ComplexityRules:
         TEST(lambda c: c > 3)
     )
     def detectComplexBooleanLogic(self, lineno):
-        self.declare(Fact(action="complexBooleanLogic", lineno=lineno))
+        self.declare(Fact(action="complexBooleanLogic", lineno=lineno, penalty=10))

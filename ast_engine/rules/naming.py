@@ -31,14 +31,14 @@ class NamingRules:
         Fact(node_type="alias", parent=MATCH.lineno, name="*")
     )
     def detectWildcardImports(self, lineno):
-        self.declare(Fact(action="WildcardImports", lineno=lineno))
+        self.declare(Fact(action="WildcardImports", lineno=lineno, penalty=10))
 
     @Rule(
         Fact(node_type="ImportFrom", lineno=MATCH.lineno),
         Fact(node_type="alias", parent=MATCH.lineno, name="*"),
     )
     def detectWildcardImportsFrom(self, lineno):
-        self.declare(Fact(action="WildcardImportsFrom", lineno=lineno))
+        self.declare(Fact(action="WildcardImportsFrom", lineno=lineno, penalty=10))
 
     # ─── R66: Magic Numbers ───────────────────────────────────
     @Rule(
@@ -46,7 +46,7 @@ class NamingRules:
         TEST(lambda type, val: type in ["int", "float"] and val not in ALLOWED_MAGIC_NUMBERS)
     )
     def detectMagicNumbers(self, lineno):
-        self.declare(Fact(action="magicNumber", lineno=lineno))
+        self.declare(Fact(action="magicNumber", lineno=lineno, penalty=10))
 
     # ─── R67: Hardcoded Secrets ───────────────────────────────
     @Rule(
@@ -56,7 +56,7 @@ class NamingRules:
         TEST(lambda name: any(sec in name.lower() for sec in SECRET_KEYWORDS))
     )
     def detectHardcodedSecrets(self, lineno):
-        self.declare(Fact(action="hardcodedSecret", lineno=lineno))
+        self.declare(Fact(action="hardcodedSecret", lineno=lineno, penalty=10))
 
     # ─── R4: Non-Snake_Case function name ─────────────────────
     @Rule(

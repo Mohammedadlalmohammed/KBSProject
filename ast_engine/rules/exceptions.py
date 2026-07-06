@@ -6,7 +6,8 @@ class ExceptionRules:
         Fact(node_type="ExceptHandler", lineno=MATCH.lineno, type=None),
     )
     def detectBareExcept(self, lineno):
-        self.declare(Fact(action="bareExcept", lineno=lineno))
+        # self.declare(RuleViolation(penalty=15))
+        self.declare(Fact(action="bareExcept", lineno=lineno, penalty=15))
 
     # R43: Except Pass
     @Rule(
@@ -15,7 +16,7 @@ class ExceptionRules:
         Fact(node_type="Pass", parent=MATCH.lineno),
     )
     def detectExceptPass(self, lineno):
-        self.declare(Fact(action="exceptPass", lineno=lineno))
+        self.declare(Fact(action="exceptPass", lineno=lineno, penalty=5))
 
     # R42: Broad Exception
     @Rule(
@@ -23,7 +24,7 @@ class ExceptionRules:
         Fact(node_type="Name", parent=MATCH.lineno, id="Exception"),
     )
     def detectBroadException(self, lineno):
-        self.declare(Fact(action="broadException", lineno=lineno))
+        self.declare(Fact(action="broadException", lineno=lineno, penalty=10))
 
     # R48: Generic Raise
     @Rule(
@@ -32,7 +33,7 @@ class ExceptionRules:
         Fact(node_type="Name", parent=MATCH.callLine, id="Exception"),
     )
     def detectGenericRaise(self, lineno):
-        self.declare(Fact(action="genericRaise", lineno=lineno))
+        self.declare(Fact(action="genericRaise", lineno=lineno, penalty=10))
 
     # R44: Bloated Try Block
     @Rule(
@@ -40,7 +41,7 @@ class ExceptionRules:
         TEST(lambda bodyCount: bodyCount > 10),
     )
     def detectBloatedTry(self, lineno):
-        self.declare(Fact(action="bloatedTry", lineno=lineno))
+        self.declare(Fact(action="bloatedTry", lineno=lineno, penalty=15))
 
     # R46: Reraise Without From (Raise node with exc but no cause)
     @Rule(
@@ -48,7 +49,7 @@ class ExceptionRules:
         TEST(lambda exc: exc is not None)
     )
     def detectReraiseWithoutFrom(self, lineno):
-        self.declare(Fact(action="reraiseWithoutFrom", lineno=lineno))
+        self.declare(Fact(action="reraiseWithoutFrom", lineno=lineno, penalty=10))
 
     # R47: Return In Finally
     @Rule(
@@ -57,4 +58,4 @@ class ExceptionRules:
         Fact(node_type="Return", parent=MATCH.finallyLine)
     )
     def detectReturnInFinally(self, lineno):
-        self.declare(Fact(action="returnInFinally", lineno=lineno))
+        self.declare(Fact(action="returnInFinally", lineno=lineno, penalty=10))
