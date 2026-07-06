@@ -121,6 +121,7 @@ def EmptyFunction():
     tree = ast.parse(source_code)
     engine.declare(Fact(sourceCode=source_code, tree=tree))
     engine.run()
+    print(engine.facts)
 
     # ─── Collect violations ───────────────────────────────────
     print("=" * 60)
