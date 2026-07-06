@@ -31,7 +31,7 @@ class ComplexityRules:
     @Rule(
         Fact(node_type="Compare", lineno=MATCH.lineno),
         Fact(parent=MATCH.lineno, node_type="Constant", value=MATCH.val),
-        TEST(lambda val: val in [True, False, None, "bool", "NoneType"]),
+        TEST(lambda val: (type(val) is bool) or (val is None)),
     )
     def detectExplicitComparison(self, lineno):
         self.declare(Fact(action="explicitComparison", lineno=lineno, penalty=5))

@@ -38,7 +38,8 @@ class FunctionDesignRules:
 
     @Rule(
         Fact(node_type="FunctionDef", lineno=MATCH.lineno),
-        Fact(node_type="arg", annotation=None, parent=MATCH.lineno),
+        Fact(node_type="arg", arg=MATCH.arg_name, annotation=None, parent=MATCH.lineno),
+        TEST(lambda arg_name: arg_name not in ["self", "cls"]),
     )
     def detectBadAnnotations(self, lineno):
         self.declare(Fact(action="bad_annotations", lineno=lineno, penalty=10))

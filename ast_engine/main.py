@@ -7,6 +7,7 @@ from rules.complexity import ComplexityRules
 from rules.naming import NamingRules
 from rules.exceptions import ExceptionRules
 from rules.pythonic import PythonicRules
+from rules.score import ScoreRules
 from transformers import CleanCodeTransformer
 from experta import Fact
 
@@ -18,6 +19,7 @@ class CleanCodeEngine(
     NamingRules,
     ExceptionRules,
     PythonicRules,
+    ScoreRules,
     ASTFactExtractor
 ):
     pass
@@ -54,10 +56,20 @@ VIOLATION_TO_REFACTOR_MAP = {
 NONE_COMPARE_ACTION = "FIX_NONE_COMPARE"
 
 if __name__ == "__main__":
+    import sys
     engine = CleanCodeEngine()
     engine.reset()
 
-    source_code = '''
+    if len(sys.argv) > 1:
+        file_path = sys.argv[1]
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                source_code = f.read()
+        except Exception as e:
+            print(f"Error reading file {file_path}: {e}")
+            sys.exit(1)
+    else:
+        source_code = '''
 import os
 from sys import *
 
@@ -140,6 +152,17 @@ def EmptyFunction():
             if action in VIOLATION_TO_REFACTOR_MAP:
                 refactor_action = VIOLATION_TO_REFACTOR_MAP[action]
                 lineno_to_actions.setdefault(lineno, []).append(refactor_action)
+
+    # ─── Show Clean Code Score ───────────────────────────────
+    clean_code_score = 100
+    for fact in engine.facts.values():
+        if "clean_code_score" in fact:
+            clean_code_score = fact["clean_code_score"]
+            break
+    print()
+    print("=" * 60)
+    print(f"  CLEAN CODE SCORE: {clean_code_score}/100")
+    print("=" * 60)
 
     # ─── Show scheduled refactorings ──────────────────────────
     print()

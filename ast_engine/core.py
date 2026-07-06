@@ -35,13 +35,7 @@ class ASTFactExtractor(KnowledgeEngine):
                     self.addfacts(i, node.lineno)
             elif isinstance(attr_value, ast.AST):
                 self.addfacts(attr_value, node.lineno)
-                # if hasattr(attr_value, "id"):
-                #     fact_data[attr_name] = attr_value.id
-                # # if hasattr(attr_value, "value"):
-                # #     fact_data[attr_name] = type(attr_value).__name__
-                # if attr_name == "value":
-                #     fact_data[attr_name] = type(attr_value).__name__
-                # fact_data["type"] = type(attr_value).__name__
+                fact_data["type"] = type(attr_value).__name__
             else:
                 fact_data[attr_name] = attr_value
 
